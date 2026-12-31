@@ -1,0 +1,61 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 24
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '24'
+
+      - name: Compile with strict warnings
+        run: |
+          mkdir -p build/classes build/dist
+          javac -Xlint:all -Werror -d build/classes ChatServer.java ChatClient.java
+
+      - name: Package runnable JARs
+        run: |
+          jar cfe build/dist/SwingSocketChat-Server.jar ChatServer -C build/classes .
+          jar cfe build/dist/SwingSocketChat-Client.jar ChatClient -C build/classes .
+
+      - name: Upload JAR artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwingSocketChat-jars
+          path: build/dist/*.jar
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download JAR artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: SwingSocketChat-jars
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.jar
+          generate_release_notes: true
