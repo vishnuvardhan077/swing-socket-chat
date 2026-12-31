@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwingSocket Chat — Live Preview &amp; Downloads</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --surface: #f8fafc;
+      --surface-alt: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-light: #e2e8f0;
+      --muted: #475569;
+      --muted-light: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --off: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 680px;
+      color: var(--muted-light);
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0 28px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.15s;
+    }
+
+    .btn-link:hover { background: var(--accent-hover); }
+
+    .btn-link.secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-link.secondary:hover { background: #475569; }
+
+    .windows {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .swing-window {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      height: 440px;
+    }
+
+    .titlebar {
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.green { background: #22c55e; }
+
+    .status-bar {
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .status-text {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--warn);
+    }
+
+    .indicator.ok { background: var(--ok); }
+    .indicator.off { background: var(--off); }
+
+    .chat-area {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+    }
+
+    .input-bar input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-bar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .input-bar input:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    button {
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { background: #e2e8f0; }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .run-box {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .run-box h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: 6px;
+      background: #020617;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted-light);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SwingSocket Chat</h1>
+      <p>
+        Two-way desktop chat application built with <strong>Java Swing</strong> and <strong>TCP Sockets</strong>.
+        Try the interactive preview below or download the compiled runnable JARs from GitHub Releases.
+      </p>
+      <span class="badge">Interactive Browser Preview — matches the Java Swing app behavior</span>
+    </header>
+
+    <div class="actions">
+      <a class="btn-link" href="https://github.com/vishnuvardhan077/swing-socket-chat/releases/latest">
+        Download Latest JARs
+      </a>
+      <a class="btn-link secondary" href="https://github.com/vishnuvardhan077/swing-socket-chat">
+        View Source on GitHub
+      </a>
+    </div>
+
+    <div class="windows">
+      <section class="swing-window" aria-label="Server window">
+        <div class="titlebar">
+          <span id="serverTitle">SwingSocket Chat - Server (Waiting for client on port 1201...)</span>
+          <span class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></span>
+        </div>
+        <div class="status-bar">
+          <span class="status-text">
+            <span id="serverDot" class="indicator"></span>
+            <span id="serverStatus">Waiting for client on port 1201...</span>
+          </span>
+          <button id="serverToggleBtn" type="button">Stop Server</button>
+        </div>
+        <div id="serverChat" class="chat-area"></div>
+        <form id="serverForm" class="input-bar">
+          <input id="serverInput" type="text" placeholder="Type message or 'exit'..." autocomplete="off" disabled>
+          <button id="serverSendBtn" type="submit" class="primary" disabled>Send</button>
+        </form>
+      </section>
+
+      <section class="swing-window" aria-label="Client window">
+        <div class="titlebar">
+          <span id="clientTitle">SwingSocket Chat - Client (Disconnected)</span>
+          <span class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></span>
+        </div>
+        <div class="status-bar">
+          <span class="status-text">
+            <span id="clientDot" class="indicator off"></span>
+            <span id="clientStatus">Disconnected</span>
+          </span>
+          <button id="clientReconnectBtn" type="button">Reconnect</button>
+        </div>
+        <div id="clientChat" class="chat-area"></div>
+        <form id="clientForm" class="input-bar">
+          <input id="clientInput" type="text" placeholder="Type message or 'exit'..." autocomplete="off" disabled>
+          <button id="clientSendBtn" type="submit" class="primary" disabled>Send</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="run-box">
+      <h2>Run the real Java Swing app locally (JDK 8+)</h2>
+      <pre>java -jar SwingSocketChat-Server.jar
+java -jar SwingSocketChat-Client.jar</pre>
+      <p class="hint">
+        Try typing <code>exit</code> in either window above to test clean disconnection, then click <strong>Reconnect</strong> or <strong>Start Server</strong>.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const PORT = 1201;
+    const HOST = "127.0.0.1";
+
+    let serverRunning = false;
+    let connected = false;
+
+    const serverTitle = document.getElementById("serverTitle");
+    const serverDot = document.getElementById("serverDot");
+    const serverStatus = document.getElementById("serverStatus");
+    const serverToggleBtn = document.getElementById("serverToggleBtn");
+    const serverChat = document.getElementById("serverChat");
+    const serverInput = document.getElementById("serverInput");
+    const serverSendBtn = document.getElementById("serverSendBtn");
+    const serverForm = document.getElementById("serverForm");
+
+    const clientTitle = document.getElementById("clientTitle");
+    const clientDot = document.getElementById("clientDot");
+    const clientStatus = document.getElementById("clientStatus");
+    const clientReconnectBtn = document.getElementById("clientReconnectBtn");
+    const clientChat = document.getElementById("clientChat");
+    const clientInput = document.getElementById("clientInput");
+    const clientSendBtn = document.getElementById("clientSendBtn");
+    const clientForm = document.getElementById("clientForm");
+
+    function timestamp() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    }
+
+    function append(area, msg) {
+      area.textContent += `[${timestamp()}] ${msg}\n`;
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function setServerState(status, dotClass) {
+      serverStatus.textContent = status;
+      serverTitle.textContent = `SwingSocket Chat - Server (${status})`;
+      serverDot.className = "indicator " + dotClass;
+      const inputEnabled = connected;
+      serverInput.disabled = !inputEnabled;
+      serverSendBtn.disabled = !inputEnabled;
+      serverToggleBtn.textContent = serverRunning ? "Stop Server" : "Start Server";
+    }
+
+    function setClientState(status, dotClass) {
+      clientStatus.textContent = status;
+      clientTitle.textContent = `SwingSocket Chat - Client (${status})`;
+      clientDot.className = "indicator " + dotClass;
+      clientInput.disabled = !connected;
+      clientSendBtn.disabled = !connected;
+      clientReconnectBtn.disabled = connected;
+    }
+
+    function startServer() {
+      serverRunning = true;
+      connected = false;
+      setServerState(`Waiting for client on port ${PORT}...`, "");
+      append(serverChat, `Server started on port ${PORT}. Waiting for a client...`);
+    }
+
+    function stopServer(fromExitCommand) {
+      const wasConnected = connected;
+      serverRunning = false;
+      connected = false;
+      setServerState("Stopped", "off");
+      if (fromExitCommand) {
+        append(serverChat, "Server is shutting down...");
+      } else {
+        append(serverChat, "Server stopped.");
+      }
+      if (wasConnected) {
+        setClientState("Disconnected", "off");
+        append(clientChat, fromExitCommand ? "Server has ended the chat." : "Server closed the connection.");
+      }
+    }
+
+    function connectClient() {
+      if (connected) return;
+      clientReconnectBtn.disabled = true;
+      clientStatus.textContent = `Connecting to ${HOST}:${PORT}...`;
+      append(clientChat, `Connecting to server at ${HOST}:${PORT}...`);
+
+      if (!serverRunning) {
+        setClientState("Disconnected", "off");
+        append(clientChat, `Could not connect: server is not running on ${HOST}:${PORT}.`);
+        append(clientChat, "Click Reconnect once the server is available.");
+        return;
+      }
+
+      connected = true;
+      setServerState(`Connected to ${HOST}`, "ok");
+      append(serverChat, `Client connected (${HOST}).`);
+      setClientState("Connected", "ok");
+      append(clientChat, "Connected to server!");
+      clientInput.focus();
+    }
+
+    serverToggleBtn.addEventListener("click", () => {
+      if (serverRunning) {
+        stopServer(false);
+      } else {
+        startServer();
+      }
+    });
+
+    clientReconnectBtn.addEventListener("click", connectClient);
+
+    serverForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = serverInput.value.trim();
+      if (!msg || !connected) return;
+      serverInput.value = "";
+      if (msg.toLowerCase() === "exit") {
+        stopServer(true);
+        return;
+      }
+      append(serverChat, `Server: ${msg}`);
+      append(clientChat, `Server: ${msg}`);
+    });
+
+    clientForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = clientInput.value.trim();
+      if (!msg || !connected) return;
+      clientInput.value = "";
+      if (msg.toLowerCase() === "exit") {
+        connected = false;
+        append(clientChat, "You left the chat.");
+        setClientState("Disconnected", "off");
+        append(serverChat, "Client has left the chat.");
+        if (serverRunning) {
+          setServerState(`Waiting for client on port ${PORT}...`, "");
+          append(serverChat, "Waiting for a new client...");
+        }
+        return;
+      }
+      append(clientChat, `Client: ${msg}`);
+      append(serverChat, `Client: ${msg}`);
+    });
+
+    startServer();
+    connectClient();
+  </script>
+</body>
+</html>

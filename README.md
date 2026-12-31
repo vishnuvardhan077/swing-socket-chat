@@ -1,6 +1,12 @@
 # SwingSocket Chat
 
+[![Build and Release](https://github.com/vishnuvardhan077/swing-socket-chat/actions/workflows/build.yml/badge.svg)](https://github.com/vishnuvardhan077/swing-socket-chat/actions/workflows/build.yml)
+[![Latest Release](https://img.shields.io/github/v/release/vishnuvardhan077/swing-socket-chat)](https://github.com/vishnuvardhan077/swing-socket-chat/releases/latest)
+
 A simple two-way desktop chat application built with **Java Swing** and **TCP Sockets**.
+
+- **Live Browser Preview:** [docs/index.html](docs/index.html) *(enable GitHub Pages from `/docs` to serve it online)*
+- **Download Runnable JARs:** [Latest GitHub Release](https://github.com/vishnuvardhan077/swing-socket-chat/releases/latest)
 
 ## Features
 
@@ -66,6 +72,7 @@ java -jar SwingSocketChat-Client.jar
 ```text
 .
 ├── .github/workflows/build.yml   # CI build & release workflow
+├── docs/index.html               # Interactive browser preview (GitHub Pages)
 ├── ChatServer.java               # Swing TCP chat server
 ├── ChatClient.java               # Swing TCP chat client
 ├── .gitignore
